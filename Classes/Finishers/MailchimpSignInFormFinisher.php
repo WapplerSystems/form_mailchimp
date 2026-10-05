@@ -126,7 +126,12 @@ class MailchimpSignInFormFinisher extends AbstractFinisher
                     $payload['language'] = $language;
                 }
 
-                $apiClient->lists->setListMember($listId, $subscriberHash, $payload);
+                // skip_merge_validation: the forms only collect e-mail (and maybe a
+                // name). Audiences that mark further merge fields as required (e.g.
+                // LNAME) would otherwise reject every signup with 400 "Your merge
+                // fields were invalid". Passed as string: Guzzle's Query::build
+                // would turn a bool into "1".
+                $apiClient->lists->setListMember($listId, $subscriberHash, $payload, 'true');
 
                 $this->logger?->info('MailchimpSignIn: setListMember accepted by Mailchimp', [
                     'listId' => $listId,
